@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Ticket</title>
+
+    <style>
+        body {
+            font-family: monospace;
+            width: 280px; /* perfecto para impresoras térmicas 58mm */
+            margin: auto;
+        }
+        .center { text-align: center; }
+        .line { border-top: 1px dashed #000; margin: 8px 0; }
+    </style>
+
+</head>
+<body>
+
+<div class="center">
+    <h3>🐾 Veterinaria Aguilar</h3>
+    <h3>   - Ticket de Venta - </h3>
+    <p>Fecha: {{ venta[1] }}</p>
+</div>
+
+<div class="line"></div>
+
+{% for d in detalle %}
+<div>
+    <strong>{{ d[1] }}</strong><br>
+    Cant: {{ d[2] }} × C${{ d[3] }}<br>
+    Subtotal: C${{ d[4] }}
+</div>
+<div class="line"></div>
+{% endfor %}
+
+<h3>Total: C${{ venta[2] }}</h3>
+<p>Cliente pagó: C${{ recibido }}</p>
+<p><strong>Vuelto: C${{ vuelto }}</strong></p>
+
+<div class="line"></div>
+
+<p class="center">¡Gracias por su compra! 🐶🐱</p>
+
+<script>
+    window.print();
+</script>
+
+</body>
+</html>

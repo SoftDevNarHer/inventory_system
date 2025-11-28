@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="fw-bold">Inventario</h2>
+    <a href="/inventario/agregar" class="btn btn-primary">➕ Agregar Producto</a>
+</div>
+
+<!-- 🔔 Notificaciones compactas -->
+<div class="row mb-3">
+
+    <!-- Notificación: próximos a vencer -->
+    <div class="col-md-6">
+        {% if expiring_products and expiring_products|length > 0 %}
+        <div class="alert alert-danger shadow-sm p-2">
+            <strong>⏳ {{ expiring_products|length }} productos próximos a vencer</strong>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Notificación: bajo stock -->
+    <div class="col-md-6">
+        {% if low_stock_products and low_stock_products|length > 0 %}
+        <div class="alert alert-warning shadow-sm p-2">
+            <strong>⚠ {{ low_stock_products|length }} productos con bajo stock</strong>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Tarjetas superiores -->
+<div class="row mt-2">
+
+    <!-- Tarjeta: Próximos a vencer -->
+<div class="col-md-6">
+    {% if expiring_products and expiring_products|length > 0 %}
+    <div class="card border-danger mb-4 shadow-sm">
+
+        <div class="card-header bg-danger text-white fw-bold d-flex justify-content-between align-items-center">
+            <span>⏳ Productos próximos a vencer ({{ expiring_products|length }})</span>
+
+            <button class="btn btn-light btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseProximos">
+                Mostrar / Ocultar
+            </button>
+        </div>
+
+        <div id="collapseProximos" class="collapse">
+            <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                <ul class="list-group list-group-flush">
+                    {% for p in expiring_products %}
+                    <li class="list-group-item small">
+                        <strong>{{ p[2] }}</strong><br>
+                        <strong>{{ p[1] }}</strong><br>
+                        Cantidad: {{ p[3] }} <br>
+                        Precio: C${{ p[4] }} <br>
+                        Caducidad: {{ p[5] }}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+</div>
+
+
+    <!-- Tarjeta: Bajo stock -->
+    <div class="col-md-6">
+    {% if low_stock_products and low_stock_products|length > 0 %}
+    <div class="card border-warning mb-4 shadow-sm">
+
+        <div class="card-header bg-warning fw-bold d-flex justify-content-between align-items-center">
+            <span>⚠ Productos con bajo stock ({{ low_stock_products|length }})</span>
+
+            <button class="btn btn-light btn-sm" data-bs-toggle="collapse" data-bs-target="#collapseBajoStock">
+                Mostrar / Ocultar
+            </button>
+        </div>
+
+        <div id="collapseBajoStock" class="collapse">
+            <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                <ul class="list-group list-group-flush">
+                    {% for p in low_stock_products %}
+                    <li class="list-group-item small">
+                        <strong>{{ p[2] }}</strong><br>
+                        <strong>{{ p[1] }}</strong><br>
+                        Cantidad: {{ p[3] }} <br>
+                        Precio: C${{ p[4] }} <br>
+                        {% if p[5] %}
+                        Caducidad: {{ p[5] }}
+                        {% else %}
+                        Sin fecha de caducidad
+                        {% endif %}
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+    </div>
+    {% endif %}
+</div>
+
+
+
+<!-- Buscador -->
+<div class="card p-3 shadow-sm mb-3">
+    <form method="get" action="{{ url_for('inventario') }}" class="mb-3" autocomplete="off">
+    <input type="text" name="search" placeholder="Buscar producto..."
+           value="{{ search }}" class="form-control" style="max-width:300px; display:inline-block;">
+    <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+</div>
+
+
+<h4 class="fw-bold mb-3">📦 Inventario</h4>
+
+<div class="card shadow-sm p-3">
+<table class="table table-bordered table-striped align-middle">
+    <thead class="table-dark">
+        <tr>
+            <th>Código</th>
+            <th>Producto</th>
+            <th>Cantidad</th>
+            <th>Precio</th>
+            <th>Fecha caducidad</th>
+            <th style="width: 150px;">Acciones</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in productos %}
+        <tr>
+            <td>{{ p[1] }}</td>   <!-- Código -->
+            <td>{{ p[2] }}</td>   <!-- Nombre -->
+            <td>{{ p[3] }}</td>   <!-- Cantidad -->
+            <td>C${{ p[4] }}</td> <!-- Precio -->
+            <td>{{ p[5] or '----' }}</td> <!-- Caducidad -->
+
+            <td>
+                <a href="/inventario/editar/{{ p[0] }}" class="btn btn-sm btn-warning">✏ Editar</a>
+                <a href="/inventario/eliminar/{{ p[0] }}" class="btn btn-sm btn-danger"
+                   onclick="return confirm('¿Seguro que deseas eliminar este producto?')">
+                    🗑 Eliminar
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+</div>
+<div class="d-flex justify-content-center mt-3">
+    <nav>
+        <ul class="pagination pagination-sm">
+
+            {% if page > 1 %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page-1 }}&search={{ search }}">«</a>
+            </li>
+            {% endif %}
+
+            {% for p in range(1, total_pages + 1) %}
+            <li class="page-item {% if p == page %}active{% endif %}">
+                <a class="page-link" href="?page={{ p }}&search={{ search }}">{{ p }}</a>
+            </li>
+            {% endfor %}
+
+            {% if page < total_pages %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ page+1 }}&search={{ search }}">»</a>
+            </li>
+            {% endif %}
+
+        </ul>
+    </nav>
+</div>
+
+
+{% endblock %}

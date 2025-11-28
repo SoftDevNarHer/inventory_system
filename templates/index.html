@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block contenido %}
+
+<div class="text-center my-5">
+    <h1 class="fw-bold mb-3"> Sistema de Ventas e Inventario</h1>
+    <p class="lead">Bienvenido, seleccione una opción del menú.</p>
+</div>
+
+<div class="row justify-content-center">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h4 class="fw-bold">Inventario</h4>
+            <p>Gestione los productos disponibles.</p>
+            <a href="/inventario" class="btn btn-primary w-100">Ir a Inventario</a>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm p-3">
+            <h4 class="fw-bold">Ventas</h4>
+            <p>Registre y consulte las ventas realizadas.</p>
+            <a href="/ventas" class="btn btn-success w-100">Ir a Ventas</a>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
